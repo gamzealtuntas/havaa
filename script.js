@@ -6,15 +6,25 @@ async function getWeather() {
   const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric&lang=tr`;
   const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric&lang=tr`;
 
-  const weatherRes = await fetch(weatherUrl);
-  const weatherData = await weatherRes.json();
+  try {
+    const weatherRes = await fetch(weatherUrl);
+    const weatherData = await weatherRes.json();
 
-  const forecastRes = await fetch(forecastUrl);
-  const forecastData = await forecastRes.json();
+    const forecastRes = await fetch(forecastUrl);
+    const forecastData = await forecastRes.json();
 
-  displayCurrentWeather(weatherData);
-  displayForecast(forecastData.list);
-  displayHourlyForecast(forecastData.list.slice(0, 8));
+    if (weatherData.cod !== 200 || forecastData.cod !== "200") {
+      alert("Hava durumu bilgisi alınamadı. Şehir ismini kontrol edin.");
+      return;
+    }
+
+    displayCurrentWeather(weatherData);
+    displayForecast(forecastData.list);
+    displayHourlyForecast(forecastData.list.slice(0, 8));
+  } catch (error) {
+    console.error("Hava durumu verisi alınamadı:", error);
+    alert("Veri alınırken hata oluştu.");
+  }
 }
 
 function displayCurrentWeather(data) {
@@ -58,12 +68,12 @@ function displayForecast(list) {
     const date = new Date(day.dt_txt);
     const weekday = date.toLocaleDateString("tr-TR", { weekday: "short" });
     const temp = Math.round(day.main.temp);
-    const icon = day.weather[0].icon;
+    const icon = day.weather[0]?.icon;
 
     forecastContainer.innerHTML += `
       <div class="forecast-card">
         <p>${weekday}</p>
-        <img src="http://openweathermap.org/img/wn/${icon}.png" alt="icon">
+        ${icon ? `<img src="http://openweathermap.org/img/wn/${icon}.png" alt="icon">` : `<div style="height: 50px;"></div>`}
         <p>${temp}°C</p>
       </div>
     `;
@@ -83,12 +93,12 @@ function displayHourlyForecast(list) {
     const date = new Date(item.dt_txt);
     const hour = date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
     const temp = Math.round(item.main.temp);
-    const icon = item.weather[0].icon;
+    const icon = item.weather[0]?.icon;
 
     container.innerHTML += `
       <div class="hourly-card">
         <p>${hour}</p>
-        <img src="http://openweathermap.org/img/wn/${icon}.png" alt="icon">
+        ${icon ? `<img src="http://openweathermap.org/img/wn/${icon}@2x.png" alt="icon">` : `<div style="height: 50px;"></div>`}
         <p>${temp}°C</p>
       </div>
     `;
